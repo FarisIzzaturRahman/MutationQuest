@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { QUESTS, Quest } from "../data/quests";
-import { CheckCircle2, Circle, Compass, Award, Flame } from "lucide-react";
+import { QUESTS } from "../data/quests";
+import { CheckCircle2, Compass, Award } from "lucide-react";
 import { motion } from "framer-motion";
 
 interface QuestMapProps {

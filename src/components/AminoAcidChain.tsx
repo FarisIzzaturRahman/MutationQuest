@@ -42,7 +42,6 @@ export function AminoAcidChain({ codons, highlightedAAIndex }: AminoAcidChainPro
           const aa = codonObj.aminoAcid;
           if (!aa) return null;
 
-          const isFirst = index === 0;
           const isLast = index === translatedCodons.length - 1;
           const isHighlighted = highlightedAAIndex === codonObj.index;
 

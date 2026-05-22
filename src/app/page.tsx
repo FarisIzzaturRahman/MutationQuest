@@ -12,14 +12,15 @@ import { MutationResultCard } from "../components/MutationResultCard";
 import { MentorPanel } from "../components/MentorPanel";
 import { ConceptCard } from "../components/ConceptCard";
 import { EducationalDisclaimer } from "../components/EducationalDisclaimer";
+import { ProteinVisualizationChamber } from "../components/protein/ProteinVisualizationChamber";
 
-import { QUESTS, Quest } from "../data/quests";
+import { QUESTS } from "../data/quests";
 import { translateSequence } from "../lib/sequenceUtils";
 import { classifyMutation, MutationOperation, MutationResult } from "../lib/mutationUtils";
 import { checkQuestSuccess } from "../lib/questUtils";
 import { MentorContext } from "../lib/mentorUtils";
 
-import { FlaskConical, HelpCircle, BookOpen, Layers, CheckCircle2, ChevronRight, Award } from "lucide-react";
+import { FlaskConical, Layers, CheckCircle2, ChevronRight, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function GamePage() {
@@ -33,12 +34,14 @@ export default function GamePage() {
   const [completedQuests, setCompletedQuests] = useState<string[]>([]);
   const [questCompleted, setQuestCompleted] = useState<boolean>(false);
 
-  const [showTConversionWarning, setShowTConversionWarning] = useState<boolean>(false);
   const [showCelebration, setShowCelebration] = useState<boolean>(false);
 
   // --- Scroll Refs ---
   const questMapRef = useRef<HTMLDivElement>(null);
   const sandboxRef = useRef<HTMLDivElement>(null);
+  const visualizationRef = useRef<HTMLDivElement>(null);
+
+  const [isVisualizationOpen, setIsVisualizationOpen] = useState<boolean>(false);
 
   // --- Biological Computations ---
   const originalCodons = translateSequence(sequence);
@@ -56,11 +59,16 @@ export default function GamePage() {
   // Trigger celebration on quest complete
   useEffect(() => {
     if (questCompleted) {
-      setShowCelebration(true);
       const timer = setTimeout(() => {
+        setShowCelebration(true);
+      }, 0);
+      const dismissTimer = setTimeout(() => {
         setShowCelebration(false);
       }, 4000);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(dismissTimer);
+      };
     }
   }, [questCompleted]);
 
@@ -306,7 +314,7 @@ export default function GamePage() {
             <SequenceBuilder
               sequence={sequence}
               onChange={handleSequenceChange}
-              onTConversion={setShowTConversionWarning}
+              onTConversion={() => {}}
             />
 
             {/* Translation Deck (Codons and Amino Acids chain) */}
@@ -330,6 +338,25 @@ export default function GamePage() {
                   highlightedAAIndex={isMutated ? mutationResult?.changedCodonIndex : undefined}
                 />
               </div>
+            </div>
+
+            {/* Large Protein Visualization CTA */}
+            <div className="pt-4">
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => {
+                  setIsVisualizationOpen(true);
+                  setTimeout(() => {
+                    visualizationRef.current?.scrollIntoView({ behavior: "smooth" });
+                  }, 100);
+                }}
+                className="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2 cursor-pointer border border-indigo-400/25"
+              >
+                <Layers className="w-4 h-4 animate-pulse" />
+                Visualize Protein Chamber
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </motion.button>
             </div>
           </div>
 
@@ -381,6 +408,26 @@ export default function GamePage() {
           </div>
         </div>
 
+        {/* Protein Visualization Chamber Panel */}
+        <AnimatePresence>
+          {isVisualizationOpen && (
+            <motion.div
+              ref={visualizationRef}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="border-t border-slate-900/80 pt-8 overflow-hidden"
+            >
+              <ProteinVisualizationChamber
+                originalCodons={originalCodons}
+                mutatedCodons={currentCodons}
+                mutationResult={mutationResult}
+                isMutated={isMutated}
+                onBackToLab={() => sandboxRef.current?.scrollIntoView({ behavior: "smooth" })}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Concept Library Deck */}

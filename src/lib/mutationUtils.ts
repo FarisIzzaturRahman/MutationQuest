@@ -1,5 +1,5 @@
-import { AminoAcid, getAminoAcid } from "./codonTable";
-import { translateSequence, CodonTranslation } from "./sequenceUtils";
+import { AminoAcid } from "./codonTable";
+import { translateSequence } from "./sequenceUtils";
 
 export type MutationOperation = "substitution" | "insertion" | "deletion" | "random";
 

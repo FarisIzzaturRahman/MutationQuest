@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import { MutationOperation } from "../lib/mutationUtils";
 import { Zap, Play, RotateCcw, AlertCircle, Info } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface MutationControlsProps {
   sequence: string;
@@ -29,12 +28,16 @@ export function MutationControls({
   // Keep position clamped inside bounds when sequence length changes
   useEffect(() => {
     if (sequence.length === 0) {
-      setPosition(0);
+      const timer = setTimeout(() => setPosition(0), 0);
+      return () => clearTimeout(timer);
     } else if (position >= sequence.length) {
       // Clamp to last position based on operation type
-      setPosition(Math.max(0, sequence.length - 1));
+      const timer = setTimeout(() => {
+        setPosition(Math.max(0, sequence.length - 1));
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  }, [sequence, position]);
+  }, [sequence.length, position]);
 
   const maxPosition = sequence.length > 0 
     ? (operation === "insertion" ? sequence.length : sequence.length - 1) 
@@ -172,8 +175,8 @@ export function MutationControls({
 
           {/* Slider ticks context */}
           <div className="flex justify-between text-[9px] font-bold text-slate-600">
-            <span>START (5')</span>
-            <span>END (3')</span>
+            <span>START (5{"'"})</span>
+            <span>END (3{"'"})</span>
           </div>
         </div>
 

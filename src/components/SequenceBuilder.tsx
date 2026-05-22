@@ -3,8 +3,22 @@
 import React, { useState } from "react";
 import { NucleotideTile } from "./NucleotideTile";
 import { normalizeSequence } from "../lib/sequenceUtils";
-import { RotateCcw, Trash2, HelpCircle, Shuffle, Sparkles, HelpCircle as HelpIcon } from "lucide-react";
+import { RotateCcw, Trash2, Shuffle, Sparkles, HelpCircle as HelpIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+// Impure helper pulled outside React component to maintain strict hook rendering purity
+function generateRandomSequence(): string {
+  const bases = ["A", "U", "G", "C"];
+  const codonCount = Math.floor(Math.random() * 3) + 4; // 4 to 6 codons
+  let randomSeq = "AUG"; // Starts with AUG
+  for (let i = 0; i < (codonCount - 2) * 3; i++) {
+    randomSeq += bases[Math.floor(Math.random() * bases.length)];
+  }
+  // Randomly select UAA, UAG, or UGA for the stop codon
+  const stops = ["UAA", "UAG", "UGA"];
+  randomSeq += stops[Math.floor(Math.random() * stops.length)];
+  return randomSeq;
+}
 
 interface SequenceBuilderProps {
   sequence: string;
@@ -51,15 +65,7 @@ export function SequenceBuilder({ sequence, onChange, onTConversion }: SequenceB
 
   // Load a random sequence (multiples of 3, around 9-18 bases long)
   const handleLoadRandom = () => {
-    const bases = ["A", "U", "G", "C"];
-    const codonCount = Math.floor(Math.random() * 3) + 4; // 4 to 6 codons
-    let randomSeq = "AUG"; // Starts with AUG
-    for (let i = 0; i < (codonCount - 2) * 3; i++) {
-      randomSeq += bases[Math.floor(Math.random() * bases.length)];
-    }
-    // Randomly select UAA, UAG, or UGA for the stop codon
-    const stops = ["UAA", "UAG", "UGA"];
-    randomSeq += stops[Math.floor(Math.random() * stops.length)];
+    const randomSeq = generateRandomSequence();
     onChange(randomSeq);
     setTextInput(randomSeq);
     triggerNotification("Generated a randomized valid mRNA sequence!", "success");

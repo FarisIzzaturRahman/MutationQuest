@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { translateSequence, CodonTranslation } from "../lib/sequenceUtils";
+import { translateSequence } from "../lib/sequenceUtils";
 import { MutationResult } from "../lib/mutationUtils";
 import { ShieldCheck, Info } from "lucide-react";
 
@@ -47,7 +47,7 @@ export function MutationComparison({
         {/* Nucleotide level comparison */}
         <div>
           <h3 className="text-xs font-semibold uppercase text-slate-400 tracking-wider mb-3">
-            Nucleotide Alignment (5' → 3')
+            Nucleotide Alignment (5{"'"} &rarr; 3{"'"})
           </h3>
           <div className="space-y-2 font-mono text-sm">
             {/* Original Strand */}

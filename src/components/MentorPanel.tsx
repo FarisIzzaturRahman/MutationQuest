@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { MentorResponse, MentorContext, generateMentorExplanation } from "../lib/mentorUtils";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, HelpCircle, MessageSquare, Lightbulb, RefreshCw, Layers } from "lucide-react";
+import { Sparkles, HelpCircle, MessageSquare, Lightbulb, RefreshCw } from "lucide-react";
 
 interface MentorPanelProps {
   mentorContext: MentorContext;
